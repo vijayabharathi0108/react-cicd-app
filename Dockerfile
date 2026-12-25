@@ -14,6 +14,9 @@ RUN npm run build
 # Stage 2: Serve application using Nginx
 FROM nginx:alpine
 
+# Update Alpine security packages
+RUN apk upgrade --no-cache
+
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80
