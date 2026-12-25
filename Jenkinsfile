@@ -1,9 +1,14 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'NodeJS-24'
+    }
+
     stages {
         stage('Checkout') {
             steps {
+                checkout scm
                 echo 'Source code checked out from GitHub'
             }
         }
@@ -43,3 +48,4 @@ pipeline {
         }
     }
 }
+   
