@@ -37,15 +37,25 @@ pipeline {
                 bat 'npm run build'
             }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+                    withSonarQubeEnv('SonarQube') {
+                        bat "\"${scannerHome}\\bin\\sonar-scanner.bat\""
+                    }
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'React application pipeline completed successfully!'
+            echo 'React application and SonarQube analysis completed successfully!'
         }
         failure {
             echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
-   
