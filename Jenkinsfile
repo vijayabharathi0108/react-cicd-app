@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -48,14 +49,44 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t vijaybharathi/react-cicd-app:latest .'
+            }
+        }
+
+        stage('Trivy Security Scan') {
+            steps {
+                bat 'C:\\Tools\\trivy\\trivy.exe image --severity HIGH,CRITICAL vijaybharathi/react-cicd-app:latest'
+            }
+        }
+
+        stage('Docker Hub Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    bat '''
+                        @echo off
+                        echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
+                        docker push vijaybharathi/react-cicd-app:latest
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'React application and SonarQube analysis completed successfully!'
+            echo 'React build, SonarQube analysis, Docker build, Trivy scan and Docker Hub push completed successfully!'
         }
         failure {
             echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
+
