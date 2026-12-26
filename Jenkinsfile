@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -78,11 +77,17 @@ pipeline {
                 }
             }
         }
+
+        stage('Kubernetes Deployment') {
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\\deploy-k8s.ps1'
+            }
+        }
     }
 
     post {
         success {
-            echo 'React build, SonarQube analysis, Docker build, Trivy scan and Docker Hub push completed successfully!'
+            echo 'React build, SonarQube analysis, Docker build, Trivy scan, Docker Hub push and Kubernetes deployment completed successfully!'
         }
         failure {
             echo 'Pipeline failed. Check the Jenkins console output.'
