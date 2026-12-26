@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -71,7 +72,14 @@ pipeline {
                     bat '''
                         @echo off
                         echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin
+                        if errorlevel 1 exit /b 1
+
                         docker push vijaybharathi/react-cicd-app:latest
+                        if errorlevel 1 (
+                            docker logout
+                            exit /b 1
+                        )
+
                         docker logout
                     '''
                 }
@@ -94,4 +102,6 @@ pipeline {
         }
     }
 }
+
+      
 
